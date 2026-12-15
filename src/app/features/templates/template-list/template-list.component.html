@@ -2,11 +2,20 @@
   <app-page-header title="WhatsApp templates" subtitle="Templates are authored in Meta Business Manager. Sync pulls their latest approval status.">
     <button mat-flat-button (click)="sync()" [disabled]="syncing() || loading()">
       <mat-icon>sync</mat-icon>
-      Sync from Meta
+      {{ clinicId() === 'ALL' ? 'Sync all clinics' : 'Sync this clinic' }}
     </button>
   </app-page-header>
 
   <div class="row" style="margin-bottom: 12px">
+    <mat-form-field appearance="outline" class="filter filter--wide">
+      <mat-label>Clinic</mat-label>
+      <mat-select [value]="clinicId()" (valueChange)="clinicId.set($event)">
+        <mat-option value="ALL">All clinics</mat-option>
+        @for (c of clinicOptions(); track c.id) {
+          <mat-option [value]="c.id">{{ c.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
     <mat-form-field appearance="outline" class="filter">
       <mat-label>Language</mat-label>
       <mat-select [value]="language()" (valueChange)="language.set($event)">
@@ -54,6 +63,17 @@
     <div class="layout" [class.has-preview]="!!selected()">
       <div class="table-card">
         <table mat-table [dataSource]="filtered()">
+          <ng-container matColumnDef="clinic">
+            <th mat-header-cell *matHeaderCellDef>Clinic</th>
+            <td mat-cell *matCellDef="let t">
+              @if (t.clinicId) {
+                <a [routerLink]="['/clinics', t.clinicId]" [queryParams]="{ tab: 'whatsapp' }" (click)="$event.stopPropagation()">{{ t.clinicName }}</a>
+                <div class="muted mono">{{ t.displayPhone }}</div>
+              } @else {
+                <span class="muted">Unlinked</span>
+              }
+            </td>
+          </ng-container>
           <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef>Template</th>
             <td mat-cell *matCellDef="let t" class="mono">{{ t.name }}</td>
@@ -85,6 +105,7 @@
             <span class="spacer"></span>
             <app-status-chip [status]="t.status"></app-status-chip>
           </div>
+          <p class="muted">{{ t.clinicName }} · {{ t.displayPhone }}</p>
           <p class="muted">{{ t.category | enumLabel }} · {{ t.language }}</p>
           <pre class="body">{{ t.body }}</pre>
           @if (t.buttons?.length) {

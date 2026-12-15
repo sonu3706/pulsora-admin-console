@@ -10,8 +10,8 @@ import {
 export class ClinicsService {
   private readonly api = inject(ApiClient);
 
-  list(page: number, size: number): Observable<PageResponse<Clinic>> {
-    return this.api.get<PageResponse<Clinic>>('/clinics', { page, size });
+  list(q: string, page: number, size: number): Observable<PageResponse<Clinic>> {
+    return this.api.get<PageResponse<Clinic>>('/clinics', { q: q || undefined, page, size });
   }
 
   get(clinicId: string): Observable<Clinic> {
@@ -46,11 +46,11 @@ export class ClinicsService {
     return this.api.get<ClinicHealth>(`/admin/clinics/${clinicId}/health`);
   }
 
-  templates(): Observable<ItemsResponse<Template>> {
-    return this.api.get<ItemsResponse<Template>>('/admin/templates');
+  templates(clinicId: string): Observable<ItemsResponse<Template>> {
+    return this.api.get<ItemsResponse<Template>>('/admin/templates', { clinicId });
   }
 
-  syncTemplates(): Observable<ItemsResponse<Template>> {
-    return this.api.post<ItemsResponse<Template>>('/admin/templates/sync', {});
+  syncTemplates(clinicId: string): Observable<ItemsResponse<Template>> {
+    return this.api.post<ItemsResponse<Template>>('/admin/templates/sync', {}, { params: { clinicId } });
   }
 }

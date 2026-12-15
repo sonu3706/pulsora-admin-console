@@ -18,7 +18,7 @@ export class SessionService {
   readonly user = computed(() => this.session()?.user ?? null);
   readonly accessToken = computed(() => this.session()?.accessToken ?? null);
   readonly refreshToken = computed(() => this.session()?.refreshToken ?? null);
-  readonly isAdmin = computed(() => this.session()?.user.role === 'ADMIN');
+  readonly isAdmin = computed(() => this.session()?.user?.role === 'ADMIN');
 
   isActive(): boolean {
     const s = this.session();
@@ -38,7 +38,7 @@ export class SessionService {
     if (!current) {
       return;
     }
-    this.write({ ...current, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user: tokens.user });
+    this.write({ ...current, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user: tokens.user ?? current.user });
   }
 
   clear(): void {

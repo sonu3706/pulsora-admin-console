@@ -33,13 +33,11 @@ src/app/
     onboarding/    A4 wizard with localStorage draft
     events/        A5 outbox console with retry and redacted detail drawer
     data-requests/ A6 DPDP requests with typed double confirmation
-    templates/     A7 WhatsApp templates with Meta sync
+    templates/     A7 WhatsApp templates per clinic (GET /admin/templates?clinicId=) with Meta sync
 ```
 
 Every request carries `X-Request-Id`; creates carry `Idempotency-Key`. A 401 triggers one silent refresh, then logout.
 
 ## Backend endpoints this app expects but the backend does not have yet
 
-- `GET /clinics` (paged list) — the clinics screen shows an "open by ID" fallback until it exists.
-- `PATCH /users/{id}` with `{ "status": "DISABLED" | "ACTIVE" }` — deactivate shows a clear error until it exists.
 - CORS allow-list for the admin origin when served from a different host than the API.

@@ -10,7 +10,7 @@
     <mat-form-field appearance="outline" class="search">
       <mat-label>Search by name, slug or city</mat-label>
       <mat-icon matPrefix>search</mat-icon>
-      <input matInput [ngModel]="query()" (ngModelChange)="query.set($event)" />
+      <input matInput [ngModel]="query()" (ngModelChange)="onSearch($event)" />
     </mat-form-field>
     <form class="open-by-id" (ngSubmit)="openId()">
       <mat-form-field appearance="outline">
@@ -36,12 +36,16 @@
       <app-error-banner [error]="err" (retry)="load()"></app-error-banner>
     }
   } @else if (!loading() && items().length === 0) {
-    <app-empty-state icon="local_hospital" title="No clinics yet" message="Onboard the first pilot clinic to get started.">
-      <a mat-flat-button routerLink="/onboarding">Onboard clinic</a>
-    </app-empty-state>
+    @if (query()) {
+      <app-empty-state icon="search_off" title="No clinics match" [message]="'Nothing matches &quot;' + query() + '&quot; by name, slug or city.'"></app-empty-state>
+    } @else {
+      <app-empty-state icon="local_hospital" title="No clinics yet" message="Onboard the first pilot clinic to get started.">
+        <a mat-flat-button routerLink="/onboarding">Onboard clinic</a>
+      </app-empty-state>
+    }
   } @else if (!loading()) {
     <div class="table-card">
-      <table mat-table [dataSource]="filtered()">
+      <table mat-table [dataSource]="items()">
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>Clinic</th>
           <td mat-cell *matCellDef="let c">

@@ -239,9 +239,13 @@ export class OnboardWizardComponent implements OnInit, OnDestroy {
   }
 
   syncTemplates(): void {
+    const clinic = this.draft().clinic;
+    if (!clinic) {
+      return;
+    }
     this.busy.set(true);
     this.templatesError.set(null);
-    this.clinics.syncTemplates().subscribe({
+    this.clinics.syncTemplates(clinic.id).subscribe({
       next: res => {
         this.draft.update(d => ({ ...d, templates: res.items }));
         this.busy.set(false);

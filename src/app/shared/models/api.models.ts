@@ -176,6 +176,9 @@ export interface WhatsappNumber {
 }
 
 export interface Template {
+  clinicId: string | null;
+  clinicName: string | null;
+  displayPhone: string | null;
   name: string;
   category: string;
   language: string;

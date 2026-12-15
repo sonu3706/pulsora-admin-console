@@ -7,11 +7,11 @@ import { ItemsResponse, Template } from '../../shared/models';
 export class TemplatesService {
   private readonly api = inject(ApiClient);
 
-  list(): Observable<ItemsResponse<Template>> {
-    return this.api.get<ItemsResponse<Template>>('/admin/templates');
+  list(clinicId?: string): Observable<ItemsResponse<Template>> {
+    return this.api.get<ItemsResponse<Template>>('/admin/templates', { clinicId });
   }
 
-  sync(): Observable<ItemsResponse<Template>> {
-    return this.api.post<ItemsResponse<Template>>('/admin/templates/sync', {});
+  sync(clinicId?: string): Observable<ItemsResponse<Template>> {
+    return this.api.post<ItemsResponse<Template>>('/admin/templates/sync', {}, { params: { clinicId } });
   }
 }

@@ -54,7 +54,7 @@ export class ClinicWhatsappComponent implements OnInit {
   loadTemplates(): void {
     this.loadingTemplates.set(true);
     this.templatesError.set(null);
-    this.clinics.templates().subscribe({
+    this.clinics.templates(this.clinic.id).subscribe({
       next: res => {
         this.templates.set(res.items);
         this.loadingTemplates.set(false);
@@ -93,7 +93,7 @@ export class ClinicWhatsappComponent implements OnInit {
   sync(): void {
     this.syncing.set(true);
     this.templatesError.set(null);
-    this.clinics.syncTemplates().subscribe({
+    this.clinics.syncTemplates(this.clinic.id).subscribe({
       next: res => {
         this.templates.set(res.items);
         this.syncing.set(false);
