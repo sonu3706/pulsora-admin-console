@@ -1,0 +1,75 @@
+<div class="overview">
+  <section class="card">
+    <h2>Clinic</h2>
+    <dl class="dl">
+      <dt>ID</dt><dd class="mono">{{ clinic.id }}</dd>
+      <dt>Slug</dt><dd class="mono">{{ clinic.slug }}</dd>
+      <dt>Timezone</dt><dd>{{ clinic.timezone }}</dd>
+      <dt>Languages</dt>
+      <dd>
+        @for (l of clinic.supportedLanguages; track l) {
+          <span class="chip chip--neutral">{{ languageLabel(l) }}</span>
+        }
+      </dd>
+      <dt>Contact phone</dt><dd>{{ clinic.contactPhone || '—' }}</dd>
+      <dt>HFR ID</dt><dd>{{ clinic.hfrId || '—' }}</dd>
+      <dt>Address</dt>
+      <dd>
+{{ addressLine }}
+      </dd>
+      <dt>Created</dt><dd>{{ clinic.createdAt | tzDate: clinic.timezone }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Defaults</h2>
+    <p class="muted">Applied to every new prescription in this clinic. Doctors can change follow-up and reminder defaults from the app.</p>
+    <app-error-banner [error]="error()"></app-error-banner>
+    <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Default follow-up (days)</mat-label>
+        <input matInput type="number" formControlName="defaultFollowUpDays" min="0" max="90" />
+        <mat-error>{{ form.controls.defaultFollowUpDays | fieldError }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Default language</mat-label>
+        <mat-select formControlName="defaultLanguage">
+          @for (l of languages; track l.code) {
+            <mat-option [value]="l.code">{{ l.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <div class="span-2 toggle">
+        <mat-slide-toggle formControlName="remindersDefaultOn">Dose reminders on by default</mat-slide-toggle>
+      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Quiet hours from</mat-label>
+        <input matInput formControlName="quietFrom" placeholder="21:00" />
+        <mat-error>{{ form.controls.quietFrom | fieldError }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Quiet hours to</mat-label>
+        <input matInput formControlName="quietTo" placeholder="08:00" />
+        <mat-error>{{ form.controls.quietTo | fieldError }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Morning dose</mat-label>
+        <input matInput formControlName="morning" placeholder="08:00" />
+        <mat-error>{{ form.controls.morning | fieldError }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Afternoon dose</mat-label>
+        <input matInput formControlName="afternoon" placeholder="14:00" />
+        <mat-error>{{ form.controls.afternoon | fieldError }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Night dose</mat-label>
+        <input matInput formControlName="night" placeholder="21:00" />
+        <mat-error>{{ form.controls.night | fieldError }}</mat-error>
+      </mat-form-field>
+      <div class="span-2 row-end">
+        <button mat-flat-button type="submit" [disabled]="saving()">Save settings</button>
+      </div>
+    </form>
+  </section>
+</div>

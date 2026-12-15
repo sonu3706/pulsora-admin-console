@@ -1,0 +1,131 @@
+<mat-drawer-container class="events" [hasBackdrop]="true">
+  <mat-drawer position="end" mode="over" [opened]="!!selected()" (closed)="select(null)" class="drawer">
+    @if (selected(); as e) {
+      <div class="drawer__header">
+        <h2>{{ e.type }}</h2>
+        <button mat-icon-button (click)="select(null)"><mat-icon>close</mat-icon></button>
+      </div>
+      <app-audit-notice></app-audit-notice>
+      <dl class="dl">
+        <dt>Event ID</dt><dd class="mono">{{ e.id }}</dd>
+        <dt>Status</dt><dd><app-status-chip [status]="e.status"></app-status-chip></dd>
+        <dt>Aggregate</dt><dd class="mono">{{ e.aggregateId }}</dd>
+        <dt>Clinic</dt>
+        <dd>
+          @if (e.clinicId) {
+            <a [routerLink]="['/clinics', e.clinicId]" class="mono">{{ e.clinicId }}</a>
+          } @else {
+            —
+          }
+        </dd>
+        <dt>Attempts</dt><dd>{{ e.attempts }}</dd>
+        <dt>Created</dt><dd>{{ e.createdAt | tzDate }}</dd>
+      </dl>
+      <h3>Last error</h3>
+      <pre class="error-box">{{ e.lastError | redact }}</pre>
+      <p class="muted">Phone numbers and names are redacted in this view.</p>
+      @if (retryResult(); as r) {
+        <div class="retry-result">
+          <mat-icon>check_circle</mat-icon>
+          Re-queued. Status is now <strong>{{ r.status | enumLabel }}</strong>, attempts reset to {{ r.attempts }}.
+        </div>
+      }
+      <div class="row-end">
+        <button mat-flat-button (click)="retry(e)" [disabled]="retryingId() === e.id || e.status === 'PENDING'">
+          <mat-icon>replay</mat-icon>
+          Retry
+        </button>
+      </div>
+    }
+  </mat-drawer>
+
+  <mat-drawer-content>
+    <div class="page">
+      <app-page-header title="Events" subtitle="Outbox events: what was published, what is waiting, and what failed for good.">
+        <button mat-stroked-button (click)="load()" [disabled]="loading()">
+          <mat-icon>refresh</mat-icon>
+          Refresh
+        </button>
+      </app-page-header>
+
+      <div class="status-chips">
+        <button mat-stroked-button [class.active]="status() === null" (click)="setStatus(null)">All</button>
+        @for (s of statuses; track s) {
+          <button mat-stroked-button [class.active]="status() === s" [class.danger]="s === 'DEAD_LETTER'" (click)="setStatus(s)">{{ s | enumLabel }}</button>
+        }
+      </div>
+
+      <form [formGroup]="filters" class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>Type contains</mat-label>
+          <input matInput formControlName="type" placeholder="PrescriptionApproved" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Clinic ID</mat-label>
+          <input matInput formControlName="clinicId" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>From</mat-label>
+          <input matInput type="date" formControlName="from" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>To</mat-label>
+          <input matInput type="date" formControlName="to" />
+        </mat-form-field>
+      </form>
+
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      }
+      <app-error-banner [error]="error()" (retry)="load()"></app-error-banner>
+
+      @if (!loading() && !error() && filtered().length === 0) {
+        <app-empty-state icon="bolt" title="No events match" message="Nothing failed overnight, or the filters are too narrow."></app-empty-state>
+      } @else if (!error()) {
+        <div class="table-card">
+          <table mat-table [dataSource]="filtered()">
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Created</th>
+              <td mat-cell *matCellDef="let e">{{ e.createdAt | tzDate }}</td>
+            </ng-container>
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef>Type</th>
+              <td mat-cell *matCellDef="let e"><strong>{{ e.type }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="aggregateId">
+              <th mat-header-cell *matHeaderCellDef>Aggregate</th>
+              <td mat-cell *matCellDef="let e" class="mono">{{ e.aggregateId | slice: 0 : 8 }}…</td>
+            </ng-container>
+            <ng-container matColumnDef="clinicId">
+              <th mat-header-cell *matHeaderCellDef>Clinic</th>
+              <td mat-cell *matCellDef="let e" class="mono">{{ e.clinicId ? (e.clinicId | slice: 0 : 8) + '…' : '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let e"><app-status-chip [status]="e.status"></app-status-chip></td>
+            </ng-container>
+            <ng-container matColumnDef="attempts">
+              <th mat-header-cell *matHeaderCellDef>Attempts</th>
+              <td mat-cell *matCellDef="let e">{{ e.attempts }}</td>
+            </ng-container>
+            <ng-container matColumnDef="lastError">
+              <th mat-header-cell *matHeaderCellDef>Last error</th>
+              <td mat-cell *matCellDef="let e" class="last-error">{{ (e.lastError | redact) | slice: 0 : 80 }}</td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let e">
+                @if (e.status !== 'PENDING') {
+                  <button mat-button (click)="retry(e, $event)" [disabled]="retryingId() === e.id">Retry</button>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns" class="clickable-row" [class.dead]="row.status === 'DEAD_LETTER'" (click)="select(row)"></tr>
+          </table>
+          <mat-paginator [length]="total()" [pageIndex]="page()" [pageSize]="size()" [pageSizeOptions]="[25, 50, 100]" (page)="onPage($event)"></mat-paginator>
+        </div>
+      }
+    </div>
+  </mat-drawer-content>
+</mat-drawer-container>

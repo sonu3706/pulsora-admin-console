@@ -1,0 +1,20 @@
+.toolbar {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.search {
+  flex: 1;
+}
+
+.open-by-id {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 420px;
+
+  button {
+    margin-top: 4px;
+  }
+}

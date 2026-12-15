@@ -1,0 +1,86 @@
+<div class="page">
+  <app-page-header title="Data requests" subtitle="DPDP deletion and export requests. Each one must be answered within 7 days of receipt.">
+    <button mat-stroked-button (click)="load()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+    <button mat-flat-button (click)="create()">
+      <mat-icon>add</mat-icon>
+      New request
+    </button>
+  </app-page-header>
+
+  <app-audit-notice></app-audit-notice>
+
+  <div class="row" style="margin-bottom: 12px">
+    <mat-form-field appearance="outline" class="filter">
+      <mat-label>Show</mat-label>
+      <mat-select [value]="statusFilter()" (valueChange)="statusFilter.set($event)">
+        <mat-option value="OPEN">Open</mat-option>
+        <mat-option value="ALL">All</mat-option>
+        @for (s of statuses; track s) {
+          <mat-option [value]="s">{{ s | enumLabel }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (overdueCount() > 0) {
+      <span class="chip chip--danger">{{ overdueCount() }} overdue</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+  <app-error-banner [error]="error()" (retry)="load()"></app-error-banner>
+
+  @if (!loading() && !error() && filtered().length === 0) {
+    <app-empty-state icon="policy" title="No data requests" message="Nothing is waiting. Record a new request when a patient asks for deletion or export.">
+      <button mat-flat-button (click)="create()">New request</button>
+    </app-empty-state>
+  } @else if (!error()) {
+    <div class="table-card">
+      <table mat-table [dataSource]="filtered()">
+        <ng-container matColumnDef="dueBy">
+          <th mat-header-cell *matHeaderCellDef>Due by</th>
+          <td mat-cell *matCellDef="let r">
+            <strong>{{ r.dueBy | tzDate: 'Asia/Kolkata' : 'date' }}</strong>
+            @if (isOverdue(r)) {
+              <span class="chip chip--danger">overdue</span>
+            } @else if (isDueSoon(r)) {
+              <span class="chip chip--warn">due soon</span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="patientId">
+          <th mat-header-cell *matHeaderCellDef>Patient</th>
+          <td mat-cell *matCellDef="let r" class="mono">{{ r.patientId }}</td>
+        </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let r">{{ r.type | enumLabel }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let r"><app-status-chip [status]="r.status"></app-status-chip></td>
+        </ng-container>
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Received</th>
+          <td mat-cell *matCellDef="let r">{{ r.createdAt | tzDate }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let r">
+            @if (r.type === 'DELETE' && r.status !== 'DONE' && r.status !== 'REJECTED') {
+              <button mat-flat-button color="warn" (click)="execute(r)" [disabled]="executingId() === r.id">Execute deletion</button>
+            }
+            @if (r.type === 'EXPORT' && r.status !== 'DONE') {
+              <span class="muted">Export is handled manually in Phase 1</span>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns" [class.overdue]="isOverdue(row)"></tr>
+      </table>
+    </div>
+  }
+</div>

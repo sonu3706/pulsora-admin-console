@@ -1,0 +1,45 @@
+mat-stepper {
+  padding: 8px 0 0;
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #e3f6e8;
+  color: #0f5a2a;
+
+  mat-icon {
+    color: #0f5a2a;
+  }
+}
+
+h3 {
+  font: var(--mat-sys-title-medium);
+  margin: 0 0 12px;
+}
+
+.templates {
+  margin-top: 16px;
+}
+
+.warn-note {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff4d6;
+  color: #7a4d00;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.setup-message {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+}

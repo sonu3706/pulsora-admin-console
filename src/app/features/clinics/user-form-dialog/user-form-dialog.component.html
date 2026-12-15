@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>Add user</h2>
+<mat-dialog-content>
+  <app-error-banner [error]="error()"></app-error-banner>
+  <form [formGroup]="form" class="form-grid" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Role</mat-label>
+      <mat-select formControlName="role">
+        @for (r of roles; track r) {
+          <mat-option [value]="r">{{ r | enumLabel }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Preferred language</mat-label>
+      <mat-select formControlName="preferredLanguage">
+        @for (l of languages; track l.code) {
+          <mat-option [value]="l.code">{{ l.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Full name</mat-label>
+      <input matInput formControlName="name" cdkFocusInitial />
+      <mat-error>{{ form.controls.name | fieldError }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Login phone</mat-label>
+      <input matInput formControlName="phone" placeholder="+91 98765 43210" (blur)="normalizePhone()" />
+      <mat-error>{{ form.controls.phone | fieldError }}</mat-error>
+    </mat-form-field>
+    @if (isDoctor) {
+      <mat-form-field appearance="outline">
+        <mat-label>Medical registration number</mat-label>
+        <input matInput formControlName="registrationNumber" />
+        <mat-error>{{ form.controls.registrationNumber | fieldError }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>HPR ID (optional)</mat-label>
+        <input matInput formControlName="hprId" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Qualification</mat-label>
+        <input matInput formControlName="qualification" placeholder="MBBS, MD" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Speciality</mat-label>
+        <input matInput formControlName="speciality" placeholder="General physician" />
+      </mat-form-field>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="saving()">Cancel</button>
+  <button mat-flat-button (click)="submit()" [disabled]="saving()">Add user</button>
+</mat-dialog-actions>

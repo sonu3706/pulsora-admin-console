@@ -1,0 +1,79 @@
+.events {
+  min-height: calc(100vh - 88px);
+  background: transparent;
+}
+
+.drawer {
+  width: 520px;
+  padding: 20px 24px;
+}
+
+.drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-large);
+  }
+}
+
+h3 {
+  font: var(--mat-sys-title-small);
+  margin: 16px 0 8px;
+}
+
+.error-box {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff1f1;
+  color: #8a1c1c;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.retry-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #e3f6e8;
+  color: #0f5a2a;
+  margin-bottom: 12px;
+}
+
+.status-chips {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  .active {
+    background: var(--mat-sys-primary-container);
+  }
+
+  .danger.active {
+    background: #fde4e4;
+  }
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 1fr;
+  gap: 12px;
+}
+
+.last-error {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 12px;
+  max-width: 280px;
+}
+
+.dead {
+  background: #fff6f6;
+}

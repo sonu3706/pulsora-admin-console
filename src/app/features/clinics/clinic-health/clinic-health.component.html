@@ -1,0 +1,49 @@
+<div class="row" style="margin-bottom: 12px">
+  <span class="muted">
+    Last 7 days
+    @if (fetchedAt(); as at) {
+      · as of {{ at.toISOString() | tzDate: clinic.timezone }}
+      @if (isStale) {
+        <span class="chip chip--warn">stale</span>
+      }
+    }
+  </span>
+  <span class="spacer"></span>
+  <button mat-stroked-button (click)="load()" [disabled]="loading()">
+    <mat-icon>refresh</mat-icon>
+    Refresh
+  </button>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+<app-error-banner [error]="error()" (retry)="load()"></app-error-banner>
+
+@if (health(); as h) {
+  <div class="metrics">
+    @for (m of metrics(); track m.label) {
+      <div class="metric" [class.metric--warn]="m.tone === 'warn'" [class.metric--bad]="m.tone === 'bad'">
+        <span class="metric__label">{{ m.label }}</span>
+        <span class="metric__value">{{ m.value }}</span>
+        @if (m.hint) {
+          <span class="muted">{{ m.hint }}</span>
+        }
+      </div>
+    }
+  </div>
+  <section class="card" style="margin-top: 16px">
+    <h2>WhatsApp</h2>
+    <dl class="dl">
+      <dt>Quality rating</dt>
+      <dd>
+        @if (h.whatsapp.qualityRating) {
+          <app-status-chip [status]="h.whatsapp.qualityRating"></app-status-chip>
+        } @else {
+          —
+        }
+      </dd>
+      <dt>Messaging limit</dt><dd>{{ h.whatsapp.messagingLimit || '—' }}</dd>
+    </dl>
+  </section>
+}

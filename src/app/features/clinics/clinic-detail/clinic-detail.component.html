@@ -1,0 +1,44 @@
+<div class="page">
+  <a mat-button routerLink="/clinics">
+    <mat-icon>arrow_back</mat-icon>
+    All clinics
+  </a>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+  <app-error-banner [error]="error()" (retry)="load()"></app-error-banner>
+
+  @if (clinic(); as c) {
+    <app-page-header [title]="c.name" [subtitle]="c.slug + ' · ' + c.timezone + ' · ' + (c.address?.city || 'no city')">
+      @if (c.whatsappNumber; as wa) {
+        <app-status-chip [status]="wa.status"></app-status-chip>
+      } @else {
+        <span class="chip chip--warn">WhatsApp not linked</span>
+      }
+    </app-page-header>
+
+    <mat-tab-group [selectedIndex]="tab()" (selectedIndexChange)="tab.set($event)" animationDuration="0ms">
+      <mat-tab label="Overview">
+        <ng-template matTabContent>
+          <app-clinic-overview [clinic]="c" (changed)="load()"></app-clinic-overview>
+        </ng-template>
+      </mat-tab>
+      <mat-tab label="Users">
+        <ng-template matTabContent>
+          <app-clinic-users [clinic]="c"></app-clinic-users>
+        </ng-template>
+      </mat-tab>
+      <mat-tab label="WhatsApp">
+        <ng-template matTabContent>
+          <app-clinic-whatsapp [clinic]="c" (changed)="load()"></app-clinic-whatsapp>
+        </ng-template>
+      </mat-tab>
+      <mat-tab label="Health">
+        <ng-template matTabContent>
+          <app-clinic-health [clinic]="c"></app-clinic-health>
+        </ng-template>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>

@@ -1,0 +1,101 @@
+<div class="page">
+  <app-page-header title="WhatsApp templates" subtitle="Templates are authored in Meta Business Manager. Sync pulls their latest approval status.">
+    <button mat-flat-button (click)="sync()" [disabled]="syncing() || loading()">
+      <mat-icon>sync</mat-icon>
+      Sync from Meta
+    </button>
+  </app-page-header>
+
+  <div class="row" style="margin-bottom: 12px">
+    <mat-form-field appearance="outline" class="filter">
+      <mat-label>Language</mat-label>
+      <mat-select [value]="language()" (valueChange)="language.set($event)">
+        <mat-option value="ALL">All</mat-option>
+        @for (l of languages(); track l) {
+          <mat-option [value]="l">{{ l }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="filter">
+      <mat-label>Meta status</mat-label>
+      <mat-select [value]="status()" (valueChange)="status.set($event)">
+        <mat-option value="ALL">All</mat-option>
+        @for (s of statuses; track s) {
+          <mat-option [value]="s">{{ s | enumLabel }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <span class="chip chip--success">{{ counts().approved }} approved</span>
+    <span class="chip chip--warn">{{ counts().pending }} pending</span>
+    <span class="chip chip--danger">{{ counts().rejected }} rejected</span>
+    <span class="spacer"></span>
+    @if (syncedAt(); as at) {
+      <span class="muted">Synced {{ at.toISOString() | tzDate }}</span>
+    }
+  </div>
+
+  @if (loading() || syncing()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+  <app-error-banner [error]="error()" (retry)="load()"></app-error-banner>
+
+  @if (counts().rejected > 0) {
+    <div class="rejected-note">
+      <mat-icon>warning</mat-icon>
+      Meta rejected {{ counts().rejected }} template(s). The backend does not store Meta's reason yet: open the template in Business Manager, fix it, resubmit, then sync again.
+    </div>
+  }
+
+  @if (!loading() && !error() && items().length === 0) {
+    <app-empty-state icon="chat" title="No templates synced" message="Link a WhatsApp number to a clinic and sync to pull templates from Meta.">
+      <button mat-flat-button (click)="sync()">Sync now</button>
+    </app-empty-state>
+  } @else if (!error()) {
+    <div class="layout" [class.has-preview]="!!selected()">
+      <div class="table-card">
+        <table mat-table [dataSource]="filtered()">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Template</th>
+            <td mat-cell *matCellDef="let t" class="mono">{{ t.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef>Category</th>
+            <td mat-cell *matCellDef="let t">{{ t.category | enumLabel }}</td>
+          </ng-container>
+          <ng-container matColumnDef="language">
+            <th mat-header-cell *matHeaderCellDef>Language</th>
+            <td mat-cell *matCellDef="let t">{{ t.language }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Meta status</th>
+            <td mat-cell *matCellDef="let t"><app-status-chip [status]="t.status"></app-status-chip></td>
+          </ng-container>
+          <ng-container matColumnDef="buttons">
+            <th mat-header-cell *matHeaderCellDef>Buttons</th>
+            <td mat-cell *matCellDef="let t">{{ t.buttons?.length ? t.buttons.join(' · ') : '—' }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns" class="clickable-row" [class.selected]="selected() === row" (click)="toggle(row)"></tr>
+        </table>
+      </div>
+      @if (selected(); as t) {
+        <aside class="card preview">
+          <div class="row">
+            <h2 class="mono">{{ t.name }}</h2>
+            <span class="spacer"></span>
+            <app-status-chip [status]="t.status"></app-status-chip>
+          </div>
+          <p class="muted">{{ t.category | enumLabel }} · {{ t.language }}</p>
+          <pre class="body">{{ t.body }}</pre>
+          @if (t.buttons?.length) {
+            <div class="buttons">
+              @for (b of t.buttons; track b) {
+                <span class="chip chip--neutral">{{ b }}</span>
+              }
+            </div>
+          }
+        </aside>
+      }
+    </div>
+  }
+</div>

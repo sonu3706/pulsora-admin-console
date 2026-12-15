@@ -1,0 +1,291 @@
+<div class="page">
+  <app-page-header title="Onboard a clinic" subtitle="Clinic → first doctor → WhatsApp number → summary. Progress is saved in this browser until you finish.">
+    @if (draft().clinic || draft().doctor) {
+      <button mat-button color="warn" (click)="startAnother()">Discard draft</button>
+    }
+  </app-page-header>
+
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <mat-stepper #stepper linear orientation="horizontal" class="card" [selectedIndex]="draft().step" (selectedIndexChange)="onStepChange($event)">
+    <mat-step label="Clinic details" [completed]="!!draft().clinic" [editable]="!draft().clinic">
+      @if (draft().clinic; as c) {
+        <p class="done"><mat-icon>check_circle</mat-icon> Clinic <strong>{{ c.name }}</strong> created with slug <code>{{ c.slug }}</code>.</p>
+      } @else {
+        <app-error-banner [error]="clinicError()"></app-error-banner>
+        <form [formGroup]="clinicForm" class="form-grid" (ngSubmit)="createClinic()">
+          <mat-form-field appearance="outline">
+            <mat-label>Clinic name</mat-label>
+            <input matInput formControlName="name" (input)="onNameChange()" />
+            <mat-error>{{ clinicForm.controls.name | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Slug</mat-label>
+            <input matInput formControlName="slug" (input)="onSlugEdit()" placeholder="lakshmi-clinic-mysuru" />
+            <mat-hint>Lowercase letters, digits and hyphens</mat-hint>
+            <mat-error>{{ clinicForm.controls.slug | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Timezone</mat-label>
+            <mat-select formControlName="timezone">
+              @for (tz of timezones; track tz) {
+                <mat-option [value]="tz">{{ tz }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Supported languages</mat-label>
+            <mat-select formControlName="supportedLanguages" multiple>
+              @for (l of languages; track l.code) {
+                <mat-option [value]="l.code">{{ l.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ clinicForm.controls.supportedLanguages | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Default language</mat-label>
+            <mat-select formControlName="defaultLanguage">
+              @for (l of languages; track l.code) {
+                <mat-option [value]="l.code">{{ l.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ clinicForm.controls.defaultLanguage | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Contact phone</mat-label>
+            <input matInput formControlName="contactPhone" placeholder="+91 98765 43210" (blur)="normalizePhone(clinicForm.controls.contactPhone)" />
+            <mat-error>{{ clinicForm.controls.contactPhone | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="span-2">
+            <mat-label>Address line 1</mat-label>
+            <input matInput formControlName="line1" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="span-2">
+            <mat-label>Address line 2</mat-label>
+            <input matInput formControlName="line2" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>City</mat-label>
+            <input matInput formControlName="city" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>State</mat-label>
+            <input matInput formControlName="state" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>PIN code</mat-label>
+            <input matInput formControlName="pincode" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>HFR ID (optional)</mat-label>
+            <input matInput formControlName="hfrId" />
+          </mat-form-field>
+          <div class="span-2 row-end">
+            <button mat-flat-button type="submit" [disabled]="busy()">Create clinic and continue</button>
+          </div>
+        </form>
+      }
+      @if (draft().clinic) {
+        <div class="row-end"><button mat-flat-button matStepperNext>Continue</button></div>
+      }
+    </mat-step>
+
+    <mat-step label="First doctor" [completed]="!!draft().doctor" [editable]="!draft().doctor">
+      @if (draft().doctor; as d) {
+        <p class="done"><mat-icon>check_circle</mat-icon> Doctor <strong>{{ d.name }}</strong> added. Login phone <code>{{ d.phone }}</code>.</p>
+        <div class="row-end"><button mat-flat-button matStepperNext>Continue</button></div>
+      } @else {
+        <app-error-banner [error]="doctorError()"></app-error-banner>
+        <form [formGroup]="doctorForm" class="form-grid" (ngSubmit)="createDoctor()">
+          <mat-form-field appearance="outline">
+            <mat-label>Doctor's full name</mat-label>
+            <input matInput formControlName="name" />
+            <mat-error>{{ doctorForm.controls.name | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Login phone</mat-label>
+            <input matInput formControlName="phone" placeholder="+91 98765 43210" (blur)="normalizePhone(doctorForm.controls.phone)" />
+            <mat-hint>They sign in to the Doctor app with an OTP sent here</mat-hint>
+            <mat-error>{{ doctorForm.controls.phone | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Medical registration number</mat-label>
+            <input matInput formControlName="registrationNumber" />
+            <mat-error>{{ doctorForm.controls.registrationNumber | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>HPR ID (if known)</mat-label>
+            <input matInput formControlName="hprId" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Qualification</mat-label>
+            <input matInput formControlName="qualification" placeholder="MBBS, MD" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Speciality</mat-label>
+            <input matInput formControlName="speciality" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Preferred language</mat-label>
+            <mat-select formControlName="preferredLanguage">
+              @for (l of languages; track l.code) {
+                <mat-option [value]="l.code">{{ l.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <div class="span-2 row-end">
+            <button mat-button type="button" (click)="skip()" [disabled]="busy()">Skip for now</button>
+            <button mat-flat-button type="submit" [disabled]="busy()">Add doctor and continue</button>
+          </div>
+        </form>
+      }
+    </mat-step>
+
+    <mat-step label="WhatsApp number" [completed]="!!draft().whatsapp" [editable]="!draft().whatsapp">
+      @if (draft().whatsapp; as wa) {
+        <p class="done"><mat-icon>check_circle</mat-icon> Number <strong>{{ wa.displayPhone }}</strong> linked, status <app-status-chip [status]="wa.status"></app-status-chip>.</p>
+      } @else {
+        <p class="muted">Paste the phone number ID and WABA ID from Meta Business Manager. Templates are synced right after linking.</p>
+        <app-error-banner [error]="whatsappError()"></app-error-banner>
+        <form [formGroup]="whatsappForm" class="form-grid" (ngSubmit)="linkWhatsapp()">
+          <mat-form-field appearance="outline">
+            <mat-label>Phone number ID</mat-label>
+            <input matInput formControlName="phoneNumberId" />
+            <mat-error>{{ whatsappForm.controls.phoneNumberId | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>WABA ID</mat-label>
+            <input matInput formControlName="wabaId" />
+            <mat-error>{{ whatsappForm.controls.wabaId | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Display name</mat-label>
+            <input matInput formControlName="displayName" />
+            <mat-error>{{ whatsappForm.controls.displayName | fieldError }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Display phone</mat-label>
+            <input matInput formControlName="displayPhone" placeholder="+91 98765 43210" (blur)="normalizePhone(whatsappForm.controls.displayPhone)" />
+            <mat-error>{{ whatsappForm.controls.displayPhone | fieldError }}</mat-error>
+          </mat-form-field>
+          <div class="span-2 row-end">
+            <button mat-button type="button" (click)="skip()" [disabled]="busy()">Skip for now</button>
+            <button mat-flat-button type="submit" [disabled]="busy()">Link number and sync templates</button>
+          </div>
+        </form>
+      }
+
+      @if (draft().whatsapp) {
+        <section class="templates">
+          <div class="row">
+            <h3>Template approval status</h3>
+            <span class="spacer"></span>
+            @if (pendingTemplates > 0) {
+              <span class="chip chip--warn">{{ pendingTemplates }} pending at Meta</span>
+            }
+            @if (rejectedTemplates > 0) {
+              <span class="chip chip--danger">{{ rejectedTemplates }} rejected</span>
+            }
+            <button mat-stroked-button (click)="syncTemplates()" [disabled]="busy()">
+              <mat-icon>sync</mat-icon>
+              Sync again
+            </button>
+          </div>
+          @if (pendingTemplates > 0) {
+            <p class="warn-note">Pending templates are fine for onboarding. Delivery for those message kinds starts once Meta approves them.</p>
+          }
+          <app-error-banner [error]="templatesError()" (retry)="syncTemplates()"></app-error-banner>
+          @if (templates.length > 0) {
+            <table mat-table [dataSource]="templates">
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Template</th>
+                <td mat-cell *matCellDef="let t" class="mono">{{ t.name }}</td>
+              </ng-container>
+              <ng-container matColumnDef="language">
+                <th mat-header-cell *matHeaderCellDef>Language</th>
+                <td mat-cell *matCellDef="let t">{{ t.language }}</td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Meta status</th>
+                <td mat-cell *matCellDef="let t"><app-status-chip [status]="t.status"></app-status-chip></td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="templateColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: templateColumns"></tr>
+            </table>
+          }
+          <div class="row-end" style="margin-top: 16px"><button mat-flat-button matStepperNext>Continue</button></div>
+        </section>
+      }
+    </mat-step>
+
+    <mat-step label="Summary">
+      @if (draft().clinic; as c) {
+        <div class="summary">
+          <section class="card">
+            <h3>Clinic</h3>
+            <dl class="dl">
+              <dt>Name</dt><dd>{{ c.name }}</dd>
+              <dt>Slug</dt><dd class="mono">{{ c.slug }}</dd>
+              <dt>Timezone</dt><dd>{{ c.timezone }}</dd>
+              <dt>ID</dt><dd class="mono">{{ c.id }}</dd>
+            </dl>
+          </section>
+          <section class="card">
+            <h3>Doctor</h3>
+            @if (draft().doctor; as d) {
+              <dl class="dl">
+                <dt>Name</dt><dd>{{ d.name }}</dd>
+                <dt>Login phone</dt><dd class="mono">{{ d.phone }}</dd>
+                <dt>Registration</dt><dd>{{ d.registrationNumber || '—' }}</dd>
+              </dl>
+            } @else {
+              <p class="muted">No doctor added yet. Add one from the clinic's Users tab.</p>
+            }
+          </section>
+          <section class="card">
+            <h3>WhatsApp</h3>
+            @if (draft().whatsapp; as wa) {
+              <dl class="dl">
+                <dt>Number</dt><dd>{{ wa.displayPhone }}</dd>
+                <dt>Status</dt><dd><app-status-chip [status]="wa.status"></app-status-chip></dd>
+                <dt>Templates</dt>
+                <dd>
+                  {{ templates.length }} synced
+                  @if (pendingTemplates > 0) {
+                    · <span class="chip chip--warn">{{ pendingTemplates }} pending</span>
+                  }
+                  @if (rejectedTemplates > 0) {
+                    · <span class="chip chip--danger">{{ rejectedTemplates }} rejected</span>
+                  }
+                </dd>
+              </dl>
+            } @else {
+              <p class="muted">Not linked. Deliveries stay off until a number is linked from the clinic's WhatsApp tab.</p>
+            }
+          </section>
+        </div>
+        <section class="card" style="margin-top: 16px">
+          <h3>Setup message for the doctor</h3>
+          <p class="setup-message">{{ setupMessage }}</p>
+          <div class="row-end">
+            <button mat-stroked-button (click)="copySetupMessage()">
+              <mat-icon>{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
+              {{ copied() ? 'Copied' : 'Copy message' }}
+            </button>
+            @if (draft().doctor; as d) {
+              <a mat-stroked-button [href]="'sms:' + d.phone + '?&body=' + setupMessage">Send as SMS</a>
+            }
+          </div>
+        </section>
+        <div class="row-end" style="margin-top: 16px">
+          <button mat-button (click)="startAnother()">Onboard another clinic</button>
+          <a mat-flat-button [routerLink]="['/clinics', c.id]" (click)="finish()">Open clinic</a>
+        </div>
+      } @else {
+        <p class="muted">Create the clinic in step 1 first.</p>
+      }
+    </mat-step>
+  </mat-stepper>
+</div>

@@ -1,0 +1,48 @@
+.filter {
+  width: 180px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.layout.has-preview {
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+
+.preview h2 {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+}
+
+.body {
+  white-space: pre-wrap;
+  font-family: inherit;
+  padding: 12px;
+  border-radius: 8px;
+  background: #e7fbe9;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.selected {
+  background: var(--mat-sys-primary-container);
+}
+
+.rejected-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fde4e4;
+  color: #8a1c1c;
+  margin-bottom: 12px;
+}
